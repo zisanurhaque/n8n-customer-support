@@ -63,8 +63,33 @@ It’s designed to capture customer inquiries, store them, send an automatic ema
 
 ---
 
+## 📖 Documentation & Resources
+To make this workflow reusable and easy to integrate, here are some helpful resources:
+
+### 📘 Setup Guide
+- Import the workflow JSON into n8n.  
+- Connect Google Sheets with OAuth credentials.  
+- Authorize Gmail for sending customer confirmation emails.  
+- Configure Slack API credentials and invite the bot to the desired channel.  
+
+### 🔑 Integration Notes
+- Google Sheets and Gmail require **OAuth 2.0 authentication**.  
+- Slack integration needs a custom Slack app with scopes:
+  - `chat:write`  
+  - `users:read`  
+  - `channels:join`  
+- Store all credentials securely in **n8n’s Credentials Manager** (never hardcode them).  
+
+### 🌐 Resource Links
+- [n8n Documentation](https://docs.n8n.io/)  
+- [Google Sheets API Quickstart](https://developers.google.com/sheets/api/quickstart/js)  
+- [Gmail API Quickstart](https://developers.google.com/gmail/api/quickstart/js)  
+- [Slack API Documentation](https://api.slack.com/start)  
+
+---
+
 ## 📸 Case Study and Demo
-Coming soon...
+Coming soon... (screenshots + video demo of the workflow in action)
 
 ---
 
