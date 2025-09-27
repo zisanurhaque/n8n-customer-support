@@ -89,7 +89,7 @@ To make this workflow reusable and easy to integrate, here are some helpful reso
 ---
 
 ## 📸 Case Study and Demo
-Coming soon... (screenshots + video demo of the workflow in action)
+[Detailed Case Study](https://zisanurhaque.vercel.app/case_studies/n8n-customer-support)
 
 ---
 
