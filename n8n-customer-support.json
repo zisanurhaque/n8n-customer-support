@@ -1,0 +1,142 @@
+{
+  "name": "Zisan's Customer Support Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Support",
+        "formDescription": "If you encounter any issues with our products, please don't hesitate to contact us.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your Name",
+              "placeholder": "type your full name..",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "placeholder": "type your email..",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "placeholder": "type your phone number..",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "ZenAI - Analytics Platform" },
+                  { "option": "Zenox - Automation Tool" },
+                  { "option": "Zaviour - Ecommerce Platform" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "placeholder": "Could you please let us know what issue you're facing?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [0, 0],
+      "id": "form-trigger-node",
+      "name": "On form submission",
+      "webhookId": "<FORM_WEBHOOK_ID>"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": "<GOOGLE_SHEET_ID>",
+        "sheetName": "Sheet1",
+        "columns": {
+          "value": {
+            "Name": "={{ $json['Your Name'] }}",
+            "Email": "={{ $json['Email Address'] }}",
+            "Phone": "={{ $json['Phone Number'] }}",
+            "Product": "={{ $json.Product }}",
+            "Message": "={{ $json.Message }}"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [208, 0],
+      "id": "google-sheets-node",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<GOOGLE_SHEETS_CREDENTIAL_ID>",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=We've Received Your Support Request - {{ $json.Product }}",
+        "emailType": "text",
+        "message": "=Hello {{ $json.Name }},\n\nThank you for reaching out regarding your {{ $json.Product }}. Our support team is reviewing your request and will get back to you shortly.\n\nBest regards,\nZisan's Support Team"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [416, 0],
+      "id": "gmail-node",
+      "name": "Send acknowledgment email",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "<GMAIL_CREDENTIAL_ID>",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": "<SLACK_CHANNEL_ID>",
+        "text": "=Support Ticket – Customer Issue\n\nCustomer Name: {{ $('Append row in sheet').item.json.Name }}\nCustomer Email: {{ $('Append row in sheet').item.json.Email }}\nPhone: {{ $('Append row in sheet').item.json.Phone }}\n\nProduct: {{ $('Append row in sheet').item.json.Product }}\n\nCustomer Message:\n{{ $('Append row in sheet').item.json.Message }}\n"
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [624, 0],
+      "id": "slack-node",
+      "name": "Send Slack notification",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "<SLACK_CREDENTIAL_ID>",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [[{ "node": "Append row in sheet", "type": "main", "index": 0 }]]
+    },
+    "Append row in sheet": {
+      "main": [
+        [{ "node": "Send acknowledgment email", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send acknowledgment email": {
+      "main": [
+        [{ "node": "Send Slack notification", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "demo-version-id",
+  "id": "portfolio-safe-id",
+  "tags": ["portfolio-demo"]
+}
